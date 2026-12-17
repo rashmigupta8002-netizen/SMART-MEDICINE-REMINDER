@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 3000;
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 // Only these files are sent to the browser, so server.js and .env stay private
 const FRONTEND = ["index.html", "style.css", "script.js", "lang.js", "sw.js"];
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
 let db;
 
 // Passwords are never stored as plain text, only as a salted hash
@@ -110,7 +110,7 @@ function serveFile(res, url) {
   if (!FRONTEND.includes(name)) return send(res, 404, { error: "Not found" });
   fs.readFile(path.join(__dirname, name), (error, content) => {
     if (error) return send(res, 404, { error: "Not found" });
-    res.writeHead(200, { "Content-Type": `${TYPES[path.extname(name)]}; charset=utf-8` });
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(name)] });
     res.end(content);
   });
 }
