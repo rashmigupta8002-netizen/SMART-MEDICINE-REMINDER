@@ -16,7 +16,6 @@ const SLOTS = [
   { key: "evening", time: "18:00", from: "17:00" },
   { key: "night", time: "21:00", from: "20:00" },
 ];
-const MISSED_AFTER = 60; // minutes after which an untaken dose counts as missed
 
 async function request(url, method = "GET", body) {
   const response = await fetch(url, {
@@ -244,8 +243,8 @@ function dayStats(date) {
   let missed = 0;
   allDoses().forEach(({ medicine: m, time }) => {
     if (findDose(m.id, time, date)) taken++;
-    // count as missed only if the medicine already existed at that time
-    else if (!(m.expiry && date > m.expiry) && m.id <= new Date(`${date}T${time}`).getTime() && minutesSince(date, time) > MISSED_AFTER) missed++;
+    // missed: same waiting time as the caregiver alert, from the day the medicine was added
+    else if (!(m.expiry && date > m.expiry) && dateKey(new Date(m.id)) <= date && minutesSince(date, time) >= Number(settings.repeat)) missed++;
   });
   return { taken, missed };
 }
