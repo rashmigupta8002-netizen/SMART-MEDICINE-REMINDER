@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediMate - Smart Medicine Reminder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="auth" class="auth">
+    <div class="card">
+      <h1>💊 MediMate</h1>
+      <form id="loginForm">
+        <h2 data-i18n="login"></h2>
+        <label><span data-i18n="email"></span><input name="email" type="email" required autocomplete="username"></label>
+        <label><span data-i18n="password"></span><input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn primary" data-i18n="login"></button>
+      </form>
+      <form id="registerForm" hidden>
+        <h2 data-i18n="register"></h2>
+        <label><span data-i18n="patient"></span><input name="name" required maxlength="50"></label>
+        <label><span data-i18n="age"></span><input name="age" type="number" min="1" max="120" required></label>
+        <label><span data-i18n="email"></span><input name="email" type="email" required></label>
+        <label><span data-i18n="password"></span><input name="password" type="password" minlength="6" required autocomplete="new-password"></label>
+        <button class="btn primary" data-i18n="register"></button>
+      </form>
+      <p id="authError" class="low" role="alert"></p>
+      <button id="switchAuth" class="btn light" type="button"></button>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+  <header>
+    <div><h1>💊 MediMate</h1><p id="today"></p></div>
+    <p id="next" class="next"></p>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option>
+    </select>
+    <span id="userName"></span>
+    <button id="logoutBtn" class="btn light" type="button" data-i18n="logout"></button>
+  </header>
+
+  <nav>
+    <button data-tab="home" data-i18n="home"></button>
+    <button data-tab="report" data-i18n="report"></button>
+    <button data-tab="care" data-i18n="care"></button>
+    <button data-tab="emergency" data-i18n="emergency"></button>
+  </nav>
+
+  <div class="page">
+    <div id="alert" class="alert" role="alert" hidden></div>
+
+    <main id="home" class="tab">
+      <aside class="card">
+        <h2 data-i18n="add"></h2>
+        <form id="form">
+          <label><span data-i18n="medName"></span><input id="name" required maxlength="40"></label>
+          <label><span data-i18n="dose"></span><input id="dose" required maxlength="30"></label>
+          <fieldset><legend data-i18n="slots"></legend><div id="slotInputs"></div></fieldset>
+          <label><span data-i18n="whenTake"></span>
+            <select id="food">
+              <option value="after" data-i18n="after"></option>
+              <option value="before" data-i18n="before"></option>
+              <option value="any" data-i18n="any"></option>
+            </select>
+          </label>
+          <label><span data-i18n="stock"></span><input id="stock" type="number" min="0"></label>
+          <label><span data-i18n="perDose"></span><input id="perDose" type="number" min="1" value="1" required></label>
+          <button class="btn primary" data-i18n="add"></button>
+        </form>
+      </aside>
+
+      <div class="content">
+        <div id="expiryAlert" class="card low" hidden></div>
+        <section class="card tools">
+          <button id="notifyBtn" class="btn light" type="button" data-i18n="notify"></button>
+          <label class="inline"><span data-i18n="repeat"></span>
+            <select id="repeat"><option value="1">1</option><option value="10" selected>10</option><option value="30">30</option></select>
+            <span data-i18n="minutes"></span>
+          </label>
+          <button id="calendarBtn" class="btn light" type="button" data-i18n="calendar"></button>
+        </section>
+        <section class="stats">
+          <div class="card ring-card"><div id="ring" class="ring"><span id="percent">0%</span></div></div>
+          <div class="card stat"><strong id="total">0</strong><span data-i18n="doses"></span></div>
+          <div class="card stat green"><strong id="taken">0</strong><span data-i18n="taken"></span></div>
+          <div class="card stat orange"><strong id="pending">0</strong><span data-i18n="pending"></span></div>
+        </section>
+        <section id="board" class="board"></section>
+        <section class="card">
+          <h2 data-i18n="expiryTitle"></h2>
+          <form id="expiryForm" class="expiry-form">
+            <label><span data-i18n="medName"></span><select id="expiryMed" required></select></label>
+            <label><span data-i18n="mfg"></span><input id="mfg" type="date"></label>
+            <label><span data-i18n="expiry"></span><input id="expiry" type="date" required></label>
+            <button class="btn primary" data-i18n="save"></button>
+          </form>
+          <ul id="expiryList"></ul>
+        </section>
+      </div>
+    </main>
+
+    <section id="report" class="tab" hidden>
+      <div class="card">
+        <h2 data-i18n="score"></h2>
+        <p id="score" class="score"></p>
+        <p id="counts"></p>
+        <p id="sampleNote" class="low" hidden data-i18n="sampleNote"></p>
+        <button id="sampleBtn" class="btn light" type="button" data-i18n="sample"></button>
+      </div>
+      <div class="card"><h2 data-i18n="chart"></h2><div id="chart" class="chart"></div></div>
+      <div class="card"><h2 data-i18n="history"></h2><ul id="history"></ul></div>
+    </section>
+
+    <section id="care" class="tab" hidden>
+      <div class="card">
+        <h2 data-i18n="care"></h2>
+        <label class="inline"><input id="consent" type="checkbox"> <span data-i18n="consent"></span></label>
+        <label><span data-i18n="careName"></span><input id="careName"></label>
+        <label><span data-i18n="carePhone"></span><input id="carePhone" type="tel"></label>
+      </div>
+      <div class="card" id="careView"></div>
+    </section>
+
+    <section id="emergency" class="tab" hidden>
+      <div class="card">
+        <h2 data-i18n="profile"></h2>
+        <form id="profileForm">
+          <label><span data-i18n="patient"></span><input name="patient"></label>
+          <label><span data-i18n="contact"></span><input name="contact"></label>
+          <label><span data-i18n="contactPhone"></span><input name="contactPhone" type="tel"></label>
+          <label><span data-i18n="allergies"></span><input name="allergies"></label>
+          <label><span data-i18n="doctor"></span><input name="doctor"></label>
+          <label><span data-i18n="doctorPhone"></span><input name="doctorPhone" type="tel"></label>
+          <button class="btn primary" data-i18n="save"></button>
+        </form>
+      </div>
+      <div class="card" id="profileCard"></div>
+    </section>
+  </div>
+
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="lang.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
